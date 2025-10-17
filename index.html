@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinais OB M1 e M5 - Premium</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Variáveis de Cores (Paleta Elegante) */
+        :root {
+            --dark-bg: #1A1A2E;      /* Fundo Principal: Azul Marinho Escuro */
+            --dark-card: #1F253C;    /* Fundo do Card/Container */
+            --text-light: #E0E0E0;   /* Texto Leve */
+            --accent-green: #4CAF50; /* Verde para CALL e Destaques */
+            --accent-red: #F44336;   /* Vermelho para PUT */
+            --accent-blue: #00BCD4;  /* Azul Vibrante para o Botão Principal */
+            --soft-yellow: #FFC107;  /* Laranja/Amarelo para Fundo da Barra */
+            --border-color: rgba(255, 255, 255, 0.1); /* Borda muito sutil */
+            --status-start: #00E676; /* Verde Brilhante para Início da Operação */
+            /* VARIÁVEIS PARA REDES SOCIAIS */
+            --whatsapp-color: #25D366;
+            --instagram-color: #E1306C;
+            --telegram-color: #0088CC; 
+            --youtube-color: #FF0000;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif; 
+            margin: 0;
+            padding: 20px;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column; 
+            justify-content: flex-start;
+            align-items: center; 
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 500px; 
+            width: 100%;
+            margin-top: 50px; 
+            background: var(--dark-card);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); 
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif; 
+            color: var(--accent-green); 
+            text-align: center;
+            margin-bottom: 35px;
+            font-weight: 600; 
+            letter-spacing: 1px; 
+            text-shadow: 0 0 8px rgba(76, 175, 80, 0.4); 
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--accent-blue);
+            color: var(--dark-bg); 
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 19px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4); 
+            margin-bottom: 15px; 
+        }
+
+        button:hover {
+            background-color: #0097a7; 
+            transform: translateY(-3px); 
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.8); 
+        }
+
+        /* O botão de compartilhamento do Telegram foi removido */
+
+        /* BARRA DE CARREGAMENTO (Loading Bar) */
+        #loading-bar-container {
+            background-color: var(--soft-yellow); /* Fundo "Amarelo" */
+            margin-top: 30px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.1em;
+            display: none; /* Inicia oculto */
+            overflow: hidden; /* Garante que a barra verde fique dentro */
+            box-shadow: 0 2px 10px rgba(255, 193, 7, 0.5);
+            position: relative;
+            height: 40px; /* Altura da barra */
+        }
+
+        #loading-bar-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2; /* Acima da barra de preenchimento */
+            color: var(--dark-card);
+            padding: 0 10px; 
+            white-space: nowrap; 
+        }
+
+        #loading-bar-fill {
+            height: 100%;
+            width: 0%; /* Começa com 0% */
+            background-color: var(--accent-green); /* Preenchimento "Verde" */
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1; /* Abaixo do texto */
+        }
+        
+        /* Oculta a mensagem de análise original, caso o JS falhe em removê-la */
+        #mensagem-analise {
+            display: none !important;
+        }
+
+        /* Título da Tabela */
+        #resultado-entradas h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--accent-green); 
+            margin-top: 30px; 
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-green);
+            padding-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.6em;
+            text-shadow: 0 0 5px rgba(76, 175, 80, 0.3); 
+        }
+
+        /* Tabela de Sinais */
+        #tabela-sinais {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 0;
+            border-radius: 10px; 
+            overflow: hidden; 
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4); 
+        }
+
+        #tabela-sinais th, #tabela-sinais td {
+            border: 1px solid var(--border-color); 
+            padding: 18px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        #tabela-sinais th {
+            background-color: rgba(255, 255, 255, 0.12); 
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Cores e Brilho para as Ações (Sinais) */
+        .call { 
+            color: var(--accent-green); 
+            font-weight: 600; 
+            text-shadow: 0 0 3px rgba(76, 175, 80, 0.7); 
+        } 
+        .put { 
+            color: var(--accent-red); 
+            font-weight: 600; 
+            text-shadow: 0 0 3px rgba(244, 67, 54, 0.7); 
+        } 
+        
+        .entrada-par { background-color: rgba(255, 255, 255, 0.04); } 
+        .entrada-impar { background-color: transparent; } 
+        
+        /* Nova classe para notificação de início */
+        .status-start {
+            color: var(--status-start);
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(0, 230, 118, 0.8);
+            transition: all 0.5s ease;
+        }
+
+
+        /* Estilo para o Espelho/Iframe */
+        #espelho-pagina {
+            width: 150%;
+            max-width: 1100px;
+            margin: 40px auto 20px auto; 
+            background: var(--dark-card);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        #espelho-pagina h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--accent-blue);
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-blue);
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        #espelho-pagina iframe {
+            width: 100%;
+            height: 600px; 
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* ESTILOS PARA REDES SOCIAIS */
+        .social-icons {
+            max-width: 800px;
+            width: 100%;
+            margin: 40px auto; /* Adiciona espaçamento após o iframe */
+            text-align: center;
+            padding: 20px;
+            background: var(--dark-card);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+        }
+
+        .social-icons a {
+            font-size: 2.5em; /* Aumenta o tamanho dos ícones */
+            margin: 0 15px;
+            color: var(--text-light); /* Cor padrão */
+            transition: color 0.3s ease, transform 0.2s ease;
+            display: inline-block; /* Permite o transform e ajuste de margin */
+        }
+
+        .social-icons a:hover {
+            transform: scale(1.15) translateY(-2px); /* Efeito de elevação ao passar o mouse */
+        }
+
+        /* Cores de Hover Específicas */
+        .social-icons a.whatsapp:hover { color: var(--whatsapp-color); }
+        .social-icons a.instagram:hover { color: var(--instagram-color); }
+        .social-icons a.telegram:hover { color: var(--telegram-color); }
+        .social-icons a.youtube:hover { color: var(--youtube-color); }
+
+        /* Responsividade (Ajuste para Telas Pequenas) */
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 20px;
+                padding: 25px;
+            }
+            h1 { font-size: 1.8em; }
+            button { font-size: 16px; padding: 12px; }
+            #tabela-sinais th, #tabela-sinais td { padding: 12px; font-size: 0.85em; }
+            #espelho-pagina {
+                margin: 20px auto;
+                padding: 15px;
+            }
+            .social-icons a { font-size: 2em; margin: 0 10px; }
+            #loading-bar-text { font-size: 0.9em; } 
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            h1 { font-size: 1.5em; }
+            /* Habilita rolagem horizontal para a tabela */
+            #resultado-entradas { overflow-x: auto; }
+            #tabela-sinais { min-width: 550px; /* Garante que a tabela não quebre */ }
+            .social-icons { padding: 10px; }
+            .social-icons a { font-size: 1.8em; margin: 0 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Entrada Premium (M1 & M5 )</h1>
+
+        <button id="gerar-sinais-btn" onclick="iniciarAnalise()">Gerar Novos Sinais de Entrada</button>
+        
+        <div id="loading-bar-container">
+            <div id="loading-bar-fill"></div>
+            <div id="loading-bar-text">Analisando condições de mercado em tempo real... (0%)</div>
+        </div>
+        
+        <div id="mensagem-analise" style="display: none;">
+            </div>
+
+        <div id="resultado-entradas">
+        </div>
+    </div>
+    
+    <div id="espelho-pagina">
+        <h2>Conecte sua conta  Aqui</h2>
+        <p style="text-align: center; font-size: 0.9em; color: var(--text-light); margin-bottom: 15px;">
+            Utilize os sinais gerados acima na plataforma.
+        </p>
+        <iframe src=https://1widpl.life/v3/3193/binary-options/?p=twlu" title="Espelho da página qxbroker.com/pt"></iframe>
+    </div>
+
+    <div class="social-icons">
+        <a href="https://wa.me/5544997033003?text=ol%C3%A1%20quero%20saber%20mais%20sobre%20a%20academy%20money%20Ai%20!!!" target="_blank" class="whatsapp" title="WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://www.instagram.com/moneyai2026" target="_blank" class="instagram" title="Instagram">
+            <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://t.me/+8xDqkalzJl5mOWEx" target="_blank" class="telegram" title="Telegram">
+            <i class="fab fa-telegram-plane"></i>
+        </a>
+        <a href="https://www.youtube.com/@MoneyIAAcademy" target="_blank" class="youtube" title="YouTube">
+            <i class="fab fa-youtube"></i>
+        </a>
+    </div>
+    <script>
+        // Variável para armazenar o ID do Intervalo para que possa ser limpo
+        let progressInterval;
+        let tempoEspera = 60000; // 60 segundos (1 minuto)
+
+        // --- VARIÁVEIS PARA SIMULAR O DELAY (TRAVAMENTO) ---
+        let delayPoints = []; 
+        let isDelayed = false; 
+        // ---------------------------------------------------
+
+        // Função para simular a direção do sinal (CALL ou PUT)
+        function gerarDirecao() {
+            return Math.random() < 0.5 ? 'CALL' : 'PUT';
+        }
+
+        /**
+         * Adiciona o status de "Operação Iniciada" no momento do sinal.
+         * @param {string} idLinha - ID da linha da tabela (tr).
+         * @param {Date} horaEntrada - Objeto Date com o horário exato da entrada.
+         */
+        function agendarNotificacaoInicio(idLinha, horaEntrada) {
+            const linha = document.getElementById(idLinha);
+            if (!linha) return;
+
+            // Cria a nova célula de status
+            const celulaStatus = document.createElement('td');
+            celulaStatus.textContent = 'Aguardando...'; // Estado inicial
+            celulaStatus.id = `status-${idLinha}`;
+            linha.appendChild(celulaStatus);
+
+            // Calcula o tempo restante até o horário da entrada
+            const agora = new Date();
+            const tempoRestanteMs = horaEntrada.getTime() - agora.getTime();
+
+            if (tempoRestanteMs > 0) {
+                // Agenda a atualização para o momento exato da entrada
+                setTimeout(() => {
+                    const statusCell = document.getElementById(`status-${idLinha}`);
+                    if (statusCell) {
+                        statusCell.innerHTML = '✅ **OPERAÇÃO INICIADA**';
+                        statusCell.classList.add('status-start');
+                    }
+                }, tempoRestanteMs);
+            } else {
+                // Se a hora de entrada já passou, define o status imediatamente
+                celulaStatus.innerHTML = '✅ **OPERAÇÃO INICIADA**';
+                celulaStatus.classList.add('status-start');
+            }
+        }
+
+        /**
+         * Função para agendar a remoção de um sinal
+         * @param {string} idLinha - ID da linha da tabela (tr).
+         * @param {Date} horaEntrada - Objeto Date com o horário exato da entrada.
+         * @param {string} tipoExpiracao - Tipo de expiração (M1 ou M5).
+         */
+        function agendarRemocaoSinal(idLinha, horaEntrada, tipoExpiracao) {
+            const linha = document.getElementById(idLinha);
+            if (!linha) return;
+
+            // Calcula o tempo de expiração em milissegundos
+            let duracaoMs;
+            if (tipoExpiracao.includes('M1')) {
+                // M1: Expira 1 minuto + 1 segundo após a entrada
+                duracaoMs = 60 * 1000 + 1000;
+            } else if (tipoExpiracao.includes('M5')) {
+                // M5: Expira 5 minutos + 1 segundo após a entrada
+                duracaoMs = 5 * 60 * 1000 + 1000;
+            } else {
+                return;
+            }
+
+            // Calcula o tempo restante até a expiração
+            const agora = new Date();
+            const tempoRestanteMs = horaEntrada.getTime() + duracaoMs - agora.getTime();
+
+            if (tempoRestanteMs > 0) {
+                setTimeout(() => {
+                    // Adiciona uma animação simples de desvanecimento antes de remover
+                    linha.style.transition = 'opacity 0.5s ease';
+                    linha.style.opacity = '0';
+
+                    setTimeout(() => {
+                        linha.remove(); // Remove a linha da tabela
+                    }, 500); // 500ms para a animação
+                    
+                }, tempoRestanteMs);
+            } else {
+                // Se o sinal já expirou, remove imediatamente
+                linha.remove();
+            }
+        }
+
+
+        // Função principal que executa a simulação
+        function iniciarAnalise() {
+            const resultadoEntradas = document.getElementById('resultado-entradas');
+            const btnGerarSinais = document.getElementById('gerar-sinais-btn');
+            // const btnCompartilhar foi removido 
+            const loadingBarContainer = document.getElementById('loading-bar-container');
+            const loadingBarFill = document.getElementById('loading-bar-fill');
+            const loadingBarText = document.getElementById('loading-bar-text');
+
+            // 1. Desabilitar botão principal e ocultar compartilhamento (botão foi removido)
+            btnGerarSinais.disabled = true;
+            loadingBarContainer.style.display = 'block';
+            loadingBarFill.style.width = '0%';
+            loadingBarText.textContent = 'Analisando condições de mercado em tempo real... (0%)';
+            resultadoEntradas.innerHTML = ''; 
+
+            // Variáveis de tempo
+            const intervaloProgresso = 100; // Atualiza a cada 100ms
+            let tempoDecorrido = 0;
+            isDelayed = false; // Reinicia o status de atraso
+            
+            // --- Geração Aleatória de Pontos de Trava (Travamento Aleatório) ---
+            delayPoints = []; 
+            // Decide o número de travas: 2 a 4 vezes
+            const numDelays = Math.floor(Math.random() * 3) + 2; 
+
+            for (let i = 0; i < numDelays; i++) {
+                // Gera uma porcentagem aleatória entre 10 e 90 (arredondada para o 5 mais próximo)
+                let randomPoint = Math.floor(Math.random() * (90 - 10 + 1)) + 10;
+                randomPoint = Math.round(randomPoint / 5) * 5; 
+                
+                // Evita duplicatas
+                if (!delayPoints.includes(randomPoint)) {
+                    delayPoints.push(randomPoint);
+                }
+            }
+            delayPoints.sort((a, b) => a - b); 
+            // console.log("Pontos de trava aleatórios: " + delayPoints.join(', ') + "%");
+            // ---------------------------------------------------------------------
+
+            // Limpa qualquer intervalo anterior, se houver
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+
+            // 3. Atualizar o progresso da barra com lógica de travamento
+            progressInterval = setInterval(() => {
+                
+                if (isDelayed) {
+                    return; // Se estiver em atraso, apenas espera e não avança o tempoDecorrido
+                }
+
+                tempoDecorrido += intervaloProgresso;
+                
+                // Calcula a porcentagem
+                let progressoPercentual = Math.min((tempoDecorrido / tempoEspera) * 100, 100);
+                let progressoArredondado = Math.floor(progressoPercentual);
+                
+                // 4. Checa se o progresso atingiu um ponto de travamento
+                if (delayPoints.includes(progressoArredondado)) {
+                    // Remove o ponto para não travar novamente
+                    delayPoints.splice(delayPoints.indexOf(progressoArredondado), 1);
+                    
+                    isDelayed = true; // Ativa o modo de atraso
+                    
+                    // Gera um delay aleatório entre 2000ms (2s) e 5000ms (5s)
+                    const delayDuration = Math.floor(Math.random() * (5000 - 2000 + 1)) + 2000;
+                    
+                    // Exibe a barra na porcentagem atingida (trava o visual)
+                    loadingBarFill.style.width = `${progressoArredondado}%`;
+                    
+                    // PAUSA: Após o tempo de delay, desativa o modo de atraso
+                    setTimeout(() => {
+                        isDelayed = false;
+                    }, delayDuration);
+                    
+                    // Retoma o loop para a próxima iteração
+                    return;
+                }
+
+                // Atualiza a barra de preenchimento e o texto
+                loadingBarFill.style.width = `${progressoPercentual}%`;
+                loadingBarText.textContent = `Analisando condições de mercado em tempo real... (${progressoArredondado}%)`;
+
+                if (tempoDecorrido >= tempoEspera) {
+                    clearInterval(progressInterval);
+                    
+                    // 5. Executa a geração dos sinais 
+                    gerarSinaisAposCarga();
+                }
+            }, intervaloProgresso);
+        }
+
+        // Nova função para conter o código de geração de sinais
+        function gerarSinaisAposCarga() {
+            const resultadoEntradas = document.getElementById('resultado-entradas');
+            const btnGerarSinais = document.getElementById('gerar-sinais-btn');
+            const loadingBarContainer = document.getElementById('loading-bar-container');
+
+            // Ocultar a barra de carregamento e reabilitar o botão principal
+            loadingBarContainer.style.display = 'none';
+            btnGerarSinais.disabled = false;
+
+
+            // Dados Fictícios (Simulados)
+            const paresDeMoeda = ['EUR/USD', 'GBP/JPY', 'AUD/CAD', 'USD/JPY', 'NZD/USD', 'USDC/BRL'];
+            const expiracoes = ['M1 (1 Minuto)', 'M5 (5 Minutos)'];
+            
+            let htmlTabela = '<h2>Sinais de Alta Probabilidade (Premium)</h2>';
+            htmlTabela += '<table id="tabela-sinais">';
+            htmlTabela += '<tr><th>#</th><th>Par de Moeda</th><th>Horário da Entrada</th><th>Direção</th><th>Expiração</th><th>Status</th></tr>';
+
+            // Configura o horário de início (próximo minuto cheio)
+            const horaAtual = new Date();
+            const horaInicio = new Date(horaAtual.getTime());
+            
+            // Ajusta para o próximo minuto cheio (ex: se é 12:34:20, o início é 12:35:00)
+            if (horaInicio.getSeconds() > 0) {
+                    horaInicio.setMinutes(horaInicio.getMinutes() + 1); 
+            }
+            horaInicio.setSeconds(0); 
+            horaInicio.setMilliseconds(0); 
+
+            // Array para armazenar os horários de entrada para agendamento
+            const sinaisAgendados = [];
+
+            for (let i = 0; i < 10; i++) {
+                const par = paresDeMoeda[Math.floor(Math.random() * paresDeMoeda.length)];
+                const direcao = gerarDirecao();
+                const expiracao = expiracoes[Math.floor(Math.random() * expiracoes.length)];
+                
+                const horaEntradaDate = new Date(horaInicio.getTime());
+                const horaEntrada = horaEntradaDate.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}); 
+                
+                const classeDirecao = direcao === 'CALL' ? 'call' : 'put';
+                const classeLinha = i % 2 === 0 ? 'entrada-par' : 'entrada-impar';
+                const idLinha = `sinal-${i}`; 
+
+                htmlTabela += `
+                    <tr id="${idLinha}" class="${classeLinha}">
+                        <td>${i + 1}</td>
+                        <td>${par}</td>
+                        <td>${horaEntrada}</td>
+                        <td class="${classeDirecao}">${direcao}</td>
+                        <td>${expiracao}</td>
+                        </tr>`;
+
+                // Adiciona o sinal ao array para agendamento
+                sinaisAgendados.push({
+                    idLinha: idLinha,
+                    horaEntrada: horaEntradaDate,
+                    expiracao: expiracao
+                });
+
+                // Avança 3 minutos para o próximo sinal
+                horaInicio.setMinutes(horaInicio.getMinutes() + 3); 
+            }
+            
+            htmlTabela += '</table>';
+            resultadoEntradas.innerHTML = htmlTabela;
+            
+            // 6. Agendar a notificação de início e a remoção de cada sinal gerado
+            sinaisAgendados.forEach(sinal => {
+                agendarNotificacaoInicio(sinal.idLinha, sinal.horaEntrada);
+                agendarRemocaoSinal(sinal.idLinha, sinal.horaEntrada, sinal.expiracao);
+            });
+        }
+        
+        // A função compartilharTelegram foi removida
+    </script>
+</body>
+</html>
